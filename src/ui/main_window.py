@@ -27,7 +27,7 @@ class ExpertSystemWindow(QMainWindow):
         self.setCentralWidget(self.stack)
 
         self.login_page = LoginPage(self.start_test)
-        self.test_page = TestPage(self.handle_answer)
+        self.test_page = TestPage(self.config["time_per_question"], self.handle_answer, self._handle_timeout)
         self.result_page = ResultPage(self.reset_app)
 
         self.stack.addWidget(self.login_page)
@@ -41,6 +41,7 @@ class ExpertSystemWindow(QMainWindow):
         self.results_odd = 0
 
         self.stack.setCurrentIndex(1)
+        self.test_page.start_session(len(self.questions))
         self._update_test_ui()
 
     def _update_test_ui(self):
@@ -49,6 +50,10 @@ class ExpertSystemWindow(QMainWindow):
             self.test_page.render_question(data, self.current_q_idx, len(self.questions))
         else:
             self.show_finish_page()
+
+    def _handle_timeout(self):
+        QMessageBox.warning(self, "Час вичерпано", "На жаль, час на тестування вийшов. Результати будуть збережені на основі вже наданих відповідей.")
+        self.show_finish_page()
 
     def handle_answer(self, answer_text):
         correct_a = self.questions[self.current_q_idx]['answer']
@@ -62,6 +67,7 @@ class ExpertSystemWindow(QMainWindow):
         self._update_test_ui()
 
     def show_finish_page(self):
+        self.test_page.end_session()
         total_score = self.results_even + self.results_odd
 
         self.analyzer.analyze_unbiasedness(self.results_even, self.results_odd)
