@@ -1,3 +1,5 @@
+import math
+
 class TestAnalyzer:
     def __init__(self, questions_count):
         self.questions_count = questions_count
@@ -5,26 +7,21 @@ class TestAnalyzer:
         self.interpretation = ""
 
     def analyze_unbiasedness(self, even_score, odd_score):
+        total_correct = even_score + odd_score
         bias = abs(even_score - odd_score)
+        threshold = math.ceil(self.questions_count * 0.15)
         
-        threshold = max(1, round(self.questions_count * 0.15))
-        
-        is_unbiased = bias <= threshold
-        
-        if is_unbiased:
-            self.status = "ТАК (Системні знання)"
-            self.interpretation = (
-                "Результат визнано достовірним. Студент продемонстрував стабільний рівень "
-                "знань в обох частинах тесту, що свідчить про системну підготовку."
-            )
+        if total_correct == 0:
+            self.status = "Знання відсутні або незадовільні"
+            self.interpretation = "Ви не надали жодної правильної відповіді. Аналіз системності неможливий."
+            return
+
+        if bias <= threshold:
+            self.status = "Системні знання (Незміщені)"
+            self.interpretation = f"Різниця {bias} не перевищує поріг {threshold}. Ваші відповіді послідовні."
         else:
-            self.status = f"НІ (Зміщення: різниця {bias} перевищує поріг {threshold})"
-            self.interpretation = (
-                "Результат визнано випадковим (зміщеним). Спостерігається суттєвий розрив "
-                "між відповідями на різні групи питань. Рекомендується повторне тестування."
-            )
-            
-        return is_unbiased
+            self.status = "Зміщені знання (Випадковий результат)"
+            self.interpretation = f"Різниця {bias} перевищує поріг {threshold}. Можливо, ви вгадували відповіді."
 
     def create_report_text(self, user_name, current_question_index, total_score):
         answered_text = "всі питання" if current_question_index >= self.questions_count else f"{current_question_index} питань"
