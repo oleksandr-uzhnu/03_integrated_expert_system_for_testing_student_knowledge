@@ -1,0 +1,8 @@
+build
+dist
+results
+*.log
+*.spec
+*.docx
+
+**/__pycache__/*

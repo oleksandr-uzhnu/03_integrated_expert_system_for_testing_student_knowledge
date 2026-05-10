@@ -1,0 +1,10 @@
+{
+    "settings": {
+        "app_name": "Expert Test System",
+        "version": "1.0.0",
+        "time_per_question": 20,
+        "questions_path": "data/questions.json",
+        "log_file": "app.log",
+        "results_dir": "results"
+    }
+}
